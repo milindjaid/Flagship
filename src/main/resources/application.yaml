@@ -1,0 +1,126 @@
+#server:
+#    port : 8088
+#
+#spring:
+#  application:
+#    name: gateway-service
+#
+#    cloud:
+#      gateway:
+#        routes:
+#          - id: auth-login
+#            uri: http://localhost:8081
+#            predicates:
+#              - Path=/auth/**
+#
+#          - id: payment-orchestrator
+#            uri: http://localhost:8083
+#            predicates:
+#              - Path=/payments/**
+#            filters:
+#              - name: CircuitBreaker
+#                args:
+#                  name: paymentCircuit
+#                  fallbackUri: forward:/fallback
+#
+#
+##  cloud:
+##    gateway:
+##      routes:
+##        # LOGIN ROUTE (PUBLIC)
+##        - id: auth-login
+##          uri: http://localhost:8081
+##          predicates:
+##            - Path=/auth/**
+##          filters:
+##            - name: RequestRateLimiter
+##              args:
+##                redis-rate-limiter.replenishRate: 5
+##                redis-rate-limiter.burstCapacity: 5
+##        - id: payment-orchestrator
+##          uri: http://Payment-Orchestrator:8083 --- this is for kubernetes
+##          uri: http://localhost:8083
+##          predicates:
+##            - Path=/payments/**
+##          filters:
+##            - name: RequestRateLimiter
+##              args:
+##                redis-rate-limiter.replenishRate: 10
+##                redis-rate-limiter.burstCapacity: 20
+##            - name: CircuitBreaker
+##              args:
+##                name: paymentCircuit
+##                fallbackUri: forward:/fallback
+#
+#resilience4j:
+#  circuitbreaker:
+#    instances:
+#      paymentCircuit:
+#        failureRateThreshold: 50
+#        slidingWindowSize: 10
+#        waitDurationInOpenState: 30s
+#
+#logging:
+#  level:
+#    org.springframework.security: DEBUG
+#    org.springframework.cloud.gateway: TRACE
+#
+#management:
+#  endpoints:
+#    web:
+#      exposure:
+#        include: "*"
+#
+
+
+server:
+  port: 8088
+
+spring:
+  application:
+    name: gateway-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: classpath:keys/public.key
+
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 60s
+      routes:
+        - id: auth-login
+          uri: http://localhost:8081
+          predicates:
+            - Path=/auth/**
+
+        - id: payment-orchestrator
+          uri: http://localhost:8083
+          predicates:
+            - Path=/payments/**
+#          filters:
+#            - name: CircuitBreaker
+#              args:
+#                name: paymentCircuit
+#                fallbackUri: forward:/fallback
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentCircuit:
+        failureRateThreshold: 50
+        slidingWindowSize: 10
+        waitDurationInOpenState: 30s
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.cloud.gateway: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
